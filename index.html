@@ -64,6 +64,7 @@ button{font-family:inherit;cursor:pointer}
   padding:0 clamp(20px,5vw,72px);
   background:linear-gradient(180deg,rgba(10,10,10,.92),rgba(10,10,10,.72));
   backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.brand-wrap{display:flex;align-items:center}
 .brand{display:flex;align-items:center;gap:11px;background:none;border:0;color:inherit;padding:0}
 .brand .mk{width:34px;height:34px;border:1px solid var(--gold);border-radius:50%;
   display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:15px;font-family:Georgia,serif}
@@ -205,6 +206,25 @@ button{font-family:inherit;cursor:pointer}
 .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;
   background:linear-gradient(transparent,rgba(0,0,0,.82));color:#e8e6e0;font-size:11px;letter-spacing:1px;opacity:0;transition:opacity .4s}
 .gallery figure:hover figcaption{opacity:1}
+/* 点赞按钮：图片右下角 */
+.like-btn{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:5px;
+  padding:6px 10px;border-radius:20px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.16);color:#efece4;font-size:12px;letter-spacing:.5px;
+  cursor:pointer;transition:.25s;line-height:1;user-select:none}
+.like-btn:hover{border-color:rgba(201,165,88,.8);color:var(--gold);transform:translateY(-2px)}
+.like-btn.liked{border-color:var(--gold);background:rgba(201,165,88,.22);color:var(--gold)}
+.like-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.like-btn.liked svg{fill:currentColor;animation:like-pop .35s ease}
+@keyframes like-pop{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+/* 顶栏浏览量区块 */
+.views-badge{display:flex;align-items:center;gap:8px;margin-left:16px;padding:7px 13px;
+  border:1px solid rgba(201,165,88,.42);border-radius:22px;background:rgba(201,165,88,.08);
+  color:#e8d9b8;font-size:12px;letter-spacing:.6px;white-space:nowrap;cursor:default}
+.views-badge svg{width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.views-badge b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.views-badge .vl{color:#9a9384;font-size:10.5px;letter-spacing:1.2px}
 
 /* 更多作品 网格 */
 .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -392,6 +412,8 @@ document.addEventListener('DOMContentLoaded',function(){
   .brand .en{display:none}
   .brand .nm{font-size:16px}
   .brand .mk{width:33px;height:33px;font-size:15px}
+  .views-badge{margin-left:10px;padding:6px 10px;gap:5px;font-size:11px}
+  .views-badge .vl{display:none}
   .float-back{top:80px}
 }
 @media(max-width:560px){
@@ -492,10 +514,16 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 <nav class="nav">
-  <button class="brand" data-nav="home">
-    <div class="mk">衡</div>
-    <div><div class="nm">陈子衡</div><div class="en">CHEN ZIHENG · PHOTO</div></div>
-  </button>
+  <div class="brand-wrap">
+    <button class="brand" data-nav="home">
+      <div class="mk">衡</div>
+      <div><div class="nm">陈子衡</div><div class="en">CHEN ZIHENG · PHOTO</div></div>
+    </button>
+    <div class="views-badge" id="viewsBadge" title="本站总浏览量">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="vl">浏览</span><b id="siteViews">—</b>
+    </div>
+  </div>
   <div class="menu">
     <a data-nav="home" class="on">首页</a>
     <a data-nav="carousel">系列作品</a>
@@ -933,10 +961,50 @@ function fillDetail(key){
   document.getElementById('dTitle').textContent=d.title;
   document.getElementById('dEn').textContent=d.en;
   document.getElementById('dDesc').textContent=d.desc;
-  document.getElementById('dGallery').innerHTML=d.imgs.map((id,i)=>
-    `<figure class="reveal"><img src="${src(id)}" loading="lazy" decoding="async" alt="作品 ${i+1}"><figcaption>作品 ${String(i+1).padStart(2,'0')}</figcaption></figure>`).join('');
+  document.getElementById('dGallery').innerHTML=d.imgs.map((id,i)=>{
+    const n=likeCount(id), liked=isLiked(id);
+    return `<figure class="reveal"><img src="${src(id)}" loading="lazy" decoding="async" alt="作品 ${i+1}"><figcaption>作品 ${String(i+1).padStart(2,'0')}</figcaption>`+
+      `<button class="like-btn${liked?' liked':''}" data-like="${id}" title="点赞这张照片" aria-label="点赞">`+
+      `<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.7 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>`+
+      `<span>${n}</span></button></figure>`;
+  }).join('');
   observeReveals();
 }
+
+/* ===== 浏览量 + 点赞（本地持久存储） ===== */
+const LIKES_KEY='czh_photo_likes_v1';
+let likesStore=(()=>{try{return JSON.parse(localStorage.getItem(LIKES_KEY))||{}}catch(e){return {}}})();
+function likeCount(id){return likesStore[id]||0}
+function isLiked(id){return !!(likesStore['_mine']&&likesStore['_mine'][id])}
+function saveLikes(){try{localStorage.setItem(LIKES_KEY,JSON.stringify(likesStore))}catch(e){}}
+function toggleLike(id,btn){
+  if(!likesStore['_mine'])likesStore['_mine']={};
+  const mine=likesStore['_mine'];
+  if(mine[id]){likesStore[id]=Math.max(0,(likesStore[id]||0)-1);delete mine[id];}
+  else{likesStore[id]=(likesStore[id]||0)+1;mine[id]=1;}
+  saveLikes();
+  btn.classList.toggle('liked',!!mine[id]);
+  const sp=btn.querySelector('span');if(sp)sp.textContent=likesStore[id]||0;
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.like-btn');
+  if(btn){e.stopPropagation();e.preventDefault();toggleLike(btn.dataset.like,btn);}
+});
+function loadSiteViews(){
+  const el=document.getElementById('siteViews');if(!el)return;
+  const cb='__bsz_'+Math.floor(Math.random()*1e9);
+  const timer=setTimeout(()=>{delete window[cb];},6000);
+  window[cb]=function(d){
+    clearTimeout(timer);delete window[cb];
+    const v=(d&&d.site_pv)||0;
+    el.textContent=v?Number(v).toLocaleString():'—';
+  };
+  const s=document.createElement('script');
+  s.src='https://busuanzi.ibruce.info/busuanzi?jsonpCallback='+cb;
+  s.onerror=()=>{clearTimeout(timer);delete window[cb];el.textContent='—';};
+  document.head.appendChild(s);
+}
+loadSiteViews();
 // 立即滚动定位，不受 html{scroll-behavior:smooth} 影响
 function doScroll(y){
   const html=document.documentElement;
