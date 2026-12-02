@@ -216,6 +216,8 @@ button{font-family:inherit;cursor:pointer}
 .like-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .like-btn.liked svg{fill:currentColor;animation:like-pop .35s ease}
+.like-btn[data-busy]{opacity:.6;pointer-events:none}
+.like-btn.like-err{border-color:#e07a6a;color:#e07a6a}
 @keyframes like-pop{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
 /* 顶栏浏览量区块 */
 .views-badge{display:flex;align-items:center;gap:8px;margin-left:16px;padding:7px 13px;
@@ -969,27 +971,96 @@ function fillDetail(key){
       `<span>${n}</span></button></figure>`;
   }).join('');
   observeReveals();
+  loadSharedLikes();
 }
 
-/* ===== 浏览量 + 点赞（本地持久存储） ===== */
-const LIKES_KEY='czh_photo_likes_v1';
-let likesStore=(()=>{try{return JSON.parse(localStorage.getItem(LIKES_KEY))||{}}catch(e){return {}}})();
-function likeCount(id){return likesStore[id]||0}
-function isLiked(id){return !!(likesStore['_mine']&&likesStore['_mine'][id])}
-function saveLikes(){try{localStorage.setItem(LIKES_KEY,JSON.stringify(likesStore))}catch(e){}}
-function toggleLike(id,btn){
-  if(!likesStore['_mine'])likesStore['_mine']={};
-  const mine=likesStore['_mine'];
-  if(mine[id]){likesStore[id]=Math.max(0,(likesStore[id]||0)-1);delete mine[id];}
-  else{likesStore[id]=(likesStore[id]||0)+1;mine[id]=1;}
-  saveLikes();
-  btn.classList.toggle('liked',!!mine[id]);
-  const sp=btn.querySelector('span');if(sp)sp.textContent=likesStore[id]||0;
+/* ===== 浏览量 + 点赞（OSS 公共票存储，所有访客共享） ===== */
+const OSS_STATS='https://czhphotography.oss-cn-beijing.aliyuncs.com';
+const VOTE_PREFIX='_stats/v/';
+const MY_VOTES_KEY='czh_my_votes_v1';   // 本机记录自己的票对象名，用于取消点赞
+let sharedLikes={};                      // {照片ID: 累计赞数}
+let myVotes=(()=>{try{return JSON.parse(localStorage.getItem(MY_VOTES_KEY))||{}}catch(e){return {}}})();
+let likesReady=false;
+
+function likeCount(id){return sharedLikes[id]||0}
+function isLiked(id){return !!myVotes[id]}
+function paintLike(btn){
+  const id=btn.dataset.like, sp=btn.querySelector('span');
+  if(sp)sp.textContent=likeCount(id);
+  btn.classList.toggle('liked',isLiked(id));
+}
+function repaintAllLikes(){
+  document.querySelectorAll('.like-btn[data-like]').forEach(paintLike);
+}
+
+/* 列出所有票并汇总：每次点赞是一个独立对象，互不覆盖，多人同时点赞不丢数 */
+let lastLikesFetch=0, likesLoading=false;
+async function loadSharedLikes(force){
+  if(likesLoading)return;
+  if(!force && Date.now()-lastLikesFetch<10000)return;  // 10 秒内复用，避免频繁请求
+  likesLoading=true;
+  try{
+    const counts={};
+    let marker='';
+    for(let page=0;page<20;page++){          // 最多 20 页 = 2 万票，足够
+      const url=OSS_STATS+'/?prefix='+VOTE_PREFIX+'&max-keys=1000'+(marker?'&marker='+encodeURIComponent(marker):'');
+      const r=await fetch(url,{cache:'no-store'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const xml=await r.text();
+      const re=/<Key>([^<]+)<\/Key>/g;let m;
+      while((m=re.exec(xml))){
+        const seg=m[1].split('/');
+        if(seg.length>=4){const id=seg[2];counts[id]=(counts[id]||0)+1;}
+      }
+      const truncated=/<IsTruncated>true<\/IsTruncated>/.test(xml);
+      if(!truncated)break;
+      const nm=xml.match(/<NextMarker>([^<]*)<\/NextMarker>/);
+      marker=nm?nm[1]:'';
+      if(!marker)break;
+    }
+    sharedLikes=counts;
+    likesReady=true;lastLikesFetch=Date.now();
+    // 若本机曾记录过已被删除的票，清理高亮状态
+    let dirty=false;
+    Object.keys(myVotes).forEach(id=>{
+      if(!counts[id]){delete myVotes[id];dirty=true;}
+    });
+    if(dirty){try{localStorage.setItem(MY_VOTES_KEY,JSON.stringify(myVotes))}catch(e){}}
+    repaintAllLikes();
+  }catch(e){ /* 网络异常时保留已显示的数字，不阻断浏览 */ }
+  finally{likesLoading=false;}
+}
+
+async function toggleLike(id,btn){
+  if(btn.dataset.busy)return;
+  btn.dataset.busy='1';
+  const had=myVotes[id];
+  try{
+    if(had){
+      const r=await fetch(OSS_STATS+'/'+had,{method:'DELETE'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      delete myVotes[id];
+      sharedLikes[id]=Math.max(0,(sharedLikes[id]||1)-1);
+    }else{
+      const safeId=String(id).replace(/[^A-Za-z0-9_-]/g,'');
+      const key=VOTE_PREFIX+safeId+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+      const r=await fetch(OSS_STATS+'/'+key,{method:'PUT',body:'1'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      myVotes[id]=key;
+      sharedLikes[id]=(sharedLikes[id]||0)+1;
+    }
+    try{localStorage.setItem(MY_VOTES_KEY,JSON.stringify(myVotes))}catch(e){}
+    repaintAllLikes();
+  }catch(e){
+    btn.classList.add('like-err');
+    setTimeout(()=>btn.classList.remove('like-err'),1600);
+  }finally{delete btn.dataset.busy;}
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest('.like-btn');
   if(btn){e.stopPropagation();e.preventDefault();toggleLike(btn.dataset.like,btn);}
 });
+loadSharedLikes();
 function loadSiteViews(){
   const el=document.getElementById('siteViews');if(!el)return;
   const cb='__bsz_'+Math.floor(Math.random()*1e9);
