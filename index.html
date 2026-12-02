@@ -957,13 +957,34 @@ function playTransition(onCovered){
     },TRANS_DUR);
   });
 }
+/* 按点赞数从高到低排序（稳定排序：没赞的照片保持原有相对顺序） */
+function sortedByLikes(imgs){
+  return imgs.map((id,i)=>({id,i}))
+    .sort((a,b)=>(likeCount(b.id)-likeCount(a.id))||(a.i-b.i))
+    .map(x=>x.id);
+}
+/* 已渲染的图库按最新点赞数就地重排（移动 DOM，不重新渲染，避免闪烁） */
+function applyLikeOrder(){
+  const g=document.getElementById('dGallery');if(!g||!likesReady)return;
+  const figs=Array.from(g.querySelectorAll('figure'));
+  if(figs.length<2)return;
+  const order=figs.map((f,i)=>({f,i,likes:likeCount((f.querySelector('.like-btn')||{}).dataset?.like)}))
+    .sort((a,b)=>(b.likes-a.likes)||(a.i-b.i));
+  if(order.every((x,j)=>x.i===j))return;   // 顺序没变就不动
+  order.forEach(x=>g.appendChild(x.f));
+  order.forEach((x,j)=>{                   // 按新位置重新编号
+    const c=x.f.querySelector('figcaption');
+    if(c)c.textContent='作品 '+String(j+1).padStart(2,'0');
+  });
+}
 function fillDetail(key){
   const d=SERIES[key];if(!d)return;
   document.getElementById('dKicker').textContent=d.kicker;
   document.getElementById('dTitle').textContent=d.title;
   document.getElementById('dEn').textContent=d.en;
   document.getElementById('dDesc').textContent=d.desc;
-  document.getElementById('dGallery').innerHTML=d.imgs.map((id,i)=>{
+  const ids=sortedByLikes(d.imgs);
+  document.getElementById('dGallery').innerHTML=ids.map((id,i)=>{
     const n=likeCount(id), liked=isLiked(id);
     return `<figure class="reveal"><img src="${src(id)}" loading="lazy" decoding="async" alt="作品 ${i+1}"><figcaption>作品 ${String(i+1).padStart(2,'0')}</figcaption>`+
       `<button class="like-btn${liked?' liked':''}" data-like="${id}" title="点赞这张照片" aria-label="点赞">`+
@@ -971,7 +992,7 @@ function fillDetail(key){
       `<span>${n}</span></button></figure>`;
   }).join('');
   observeReveals();
-  loadSharedLikes();
+  loadSharedLikes(true);   // 每次进入作品集都拉取最新点赞数（数据到位后自动按赞数重排）
 }
 
 /* ===== 浏览量 + 点赞（OSS 公共票存储，所有访客共享） ===== */
@@ -991,6 +1012,7 @@ function paintLike(btn){
 }
 function repaintAllLikes(){
   document.querySelectorAll('.like-btn[data-like]').forEach(paintLike);
+  applyLikeOrder();   // 点赞数有变化时，作品集实时按赞数重排
 }
 
 /* 列出所有票并汇总：每次点赞是一个独立对象，互不覆盖，多人同时点赞不丢数 */
