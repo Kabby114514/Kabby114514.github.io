@@ -1045,15 +1045,15 @@ function paintLike(btn){
   if(sp)sp.textContent=likeCount(id);
   btn.classList.toggle('liked',isLiked(id));
 }
-function repaintAllLikes(){
+function repaintAllLikes(doSort){
   document.querySelectorAll('.like-btn[data-like]').forEach(paintLike);
-  applyLikeOrder();   // 点赞数有变化时，作品集实时按赞数重排
+  if(doSort)applyLikeOrder();   // 只在进入作品集时按需重排，点赞当下不重排
 }
 
 /* 列出所有票并汇总：每次点赞是一个独立对象，互不覆盖，多人同时点赞不丢数 */
-let lastLikesFetch=0, likesLoading=false;
+let lastLikesFetch=0, likesLoading=false, pendingResort=false;
 async function loadSharedLikes(force){
-  if(likesLoading)return;
+  if(likesLoading){if(force)pendingResort=true;return;}
   if(!force && Date.now()-lastLikesFetch<10000)return;  // 10 秒内复用，避免频繁请求
   likesLoading=true;
   try{
@@ -1083,9 +1083,10 @@ async function loadSharedLikes(force){
       if(!counts[id]){delete myVotes[id];dirty=true;}
     });
     if(dirty){try{localStorage.setItem(MY_VOTES_KEY,JSON.stringify(myVotes))}catch(e){}}
-    repaintAllLikes();
+    repaintAllLikes(force||pendingResort);
+    pendingResort=false;
   }catch(e){ /* 网络异常时保留已显示的数字，不阻断浏览 */ }
-  finally{likesLoading=false;}
+  finally{likesLoading=false;pendingResort=false;}
 }
 
 async function toggleLike(id,btn){
