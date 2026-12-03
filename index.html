@@ -199,8 +199,8 @@ button{font-family:inherit;cursor:pointer}
   box-shadow:0 6px 24px rgba(0,0,0,.5);transition:.25s}
 .float-back.show{display:inline-flex}
 .float-back:hover{border-color:var(--gold);color:var(--gold);transform:translateX(-3px)}
-.gallery{columns:3;column-gap:16px}
-.gallery figure{break-inside:avoid;margin-bottom:16px;position:relative;border-radius:5px;overflow:hidden;background:#111}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.gallery figure{position:relative;border-radius:5px;overflow:hidden;background:#111}
 .gallery img{width:100%;display:block;transition:transform .7s var(--ease-out),filter .7s}
 .gallery figure:hover img{transform:scale(1.04)}
 .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;
@@ -282,7 +282,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:60px 0 40px}
 @media(max-width:820px){
   .menu a:not(.lang){display:none}
   .card-grid,.more-grid,.about,.stats{grid-template-columns:1fr 1fr}
-  .gallery{columns:2}
+  .gallery{grid-template-columns:repeat(2,1fr)}
   .about{grid-template-columns:1fr;gap:36px}
   .about .portrait{max-width:520px}
   .section{padding:80px 0 20px}
@@ -290,7 +290,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:60px 0 40px}
 }
 @media(max-width:520px){
   .more-grid,.stats,.card-grid{grid-template-columns:1fr}
-  .gallery{columns:1}
+  .gallery{grid-template-columns:1fr}
 }
 /* 尊重减弱动效 */
 @media(prefers-reduced-motion:reduce){
