@@ -874,7 +874,7 @@ const SERIES={
     desc:'牌坊、古城门与燕尾脊古厝。木石之间留着旧时的工艺，也留着今人穿行的身影。',
     imgs:['Z050','Z187','Z155',"Z206","Z207",'Z186','Z185','Z172','Z183','Z010','Z087']},
   more:{kicker:'MORE WORKS',title:'更多作品',en:'SELECTED WORKS',
-    desc:'散布在各处的单张精选。',imgs:[445,264,196,305,8,292,55]}
+    desc:'散布在各处的单张精选。',imgs:[445,196,305,8,292,55]}
 };
 
 /* ===== 首页主图轮播 ===== */
@@ -1221,7 +1221,7 @@ observeReveals();
 /* ===== 胶片轨：复制一份实现无缝滚动 ===== */
 (function(){
   const track=document.getElementById('filmTrack');
-  const ids=[196,264,'Z070','Z006','Z081',305,445,60,163,8,292,298,55];
+  const ids=[196,'Z070','Z006','Z081',305,445,60,163,8,292,298,55];
   const html=ids.map(id=>`<div class="film-frame"><img src="${src(id)}" alt=""></div>`).join('');
   track.innerHTML=html+html;
 })();
