@@ -380,6 +380,7 @@ document.addEventListener('error',function(e){
 document.addEventListener('DOMContentLoaded',function(){
   var tip=document.createElement('div');tip.id='copyTip';document.body.appendChild(tip);
   function say(t){tip.textContent=t;tip.classList.add('on');setTimeout(function(){tip.classList.remove('on');},1800);}
+  window.showTip=say;
   document.querySelectorAll('.acct-copy').forEach(function(el){
     function go(e){e.preventDefault();
       var v=el.getAttribute('data-copy');
@@ -1043,7 +1044,10 @@ function isLiked(id){return !!myVotes[id]}
 function paintLike(btn){
   const id=btn.dataset.like, sp=btn.querySelector('span');
   if(sp)sp.textContent=likeCount(id);
-  btn.classList.toggle('liked',isLiked(id));
+  const liked=isLiked(id);
+  btn.classList.toggle('liked',liked);
+  btn.title=liked?'再点一次取消点赞':'点赞这张照片';
+  btn.setAttribute('aria-label',liked?'取消点赞':'点赞');
 }
 function repaintAllLikes(doSort){
   document.querySelectorAll('.like-btn[data-like]').forEach(paintLike);
@@ -1109,6 +1113,7 @@ async function toggleLike(id,btn){
     }
     try{localStorage.setItem(MY_VOTES_KEY,JSON.stringify(myVotes))}catch(e){}
     repaintAllLikes();
+    if(window.showTip)showTip(isLiked(id)?'已点赞':'已取消点赞');
   }catch(e){
     btn.classList.add('like-err');
     setTimeout(()=>btn.classList.remove('like-err'),1600);
