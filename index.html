@@ -500,6 +500,7 @@ document.addEventListener('DOMContentLoaded',function(){
 .about{display:block;max-width:980px;margin:0 auto;padding:20px 0 60px}
 .about .txt{max-width:none}
 .about .bio{columns:2;column-gap:56px;column-rule:1px solid var(--line);margin-top:8px}
+.about .bio .bio-sum{column-span:all;border-top:1px solid var(--line);margin-top:22px;padding-top:22px;color:#cfc9ba}
 .about .sig{text-align:right}
 @media(max-width:820px){
   .about{max-width:none}
@@ -569,7 +570,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="wrap">
     <section class="quote reveal">
       <div class="qm">「关注<em>变化中的光影</em>，<br>创造性地呈现平凡场景里的<em>时代瞬间</em>。」</div>
-      <p>从街头巷尾的日常，到机场天际的航线与晚霞，再到古建檐下的红灯笼与逆光剪影——他习惯置身现场，在人群与光线之间等待那个恰好的瞬间，不刻意摆布，也不轻易错过。作品以自然的构图、朴素的色彩和真实的光影为标识，记录下一个个值得停留的瞬间。</p>
+      <p>摄影于他，更像一种置身现场的方式。在人群与光线之间等待那个恰好的瞬间，不刻意摆布，也不轻易错过。与其说在记录景物，不如说在守住一种感受——让自然的构图、朴素的色彩与真实的光影，替那些值得停留的片刻说话。</p>
     </section>
 
     <section class="section">
@@ -596,14 +597,14 @@ document.addEventListener('DOMContentLoaded',function(){
         <img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p003.webp" alt="人文扫街">
         <div class="shade"></div>
         <div class="info"><div class="en">STREET · 2025 — 2026</div><h3>人文扫街</h3>
-          <div class="sub">街头、市井与擦肩而过的人</div><div class="count">27 张作品</div></div>
+          <div class="sub">街头、市井与擦肩而过的人</div><div class="count">26 张作品</div></div>
         <div class="s-arrow">↗</div>
       </button>
       <button class="card reveal" data-nav="stage">
         <img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p004.webp" alt="舞台">
         <div class="shade"></div>
         <div class="info"><div class="en">STAGE · 2025 — 2026</div><h3>舞台</h3>
-          <div class="sub">舞台、演出与聚光下的人</div><div class="count">21 张作品</div></div>
+          <div class="sub">舞台、演出与聚光下的人</div><div class="count">22 张作品</div></div>
         <div class="s-arrow">↗</div>
       </button>
       <button class="card reveal" data-nav="animal">
@@ -654,7 +655,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <button class="mcard reveal" data-nav="people"><img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p011.webp" alt=""><div class="shade"></div><div class="arrow">↗</div><div class="info"><div class="en">PEOPLE</div><h4>仪式里的人</h4></div></button>
         <button class="mcard reveal" data-nav="landscape"><img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p006.webp" alt=""><div class="shade"></div><div class="arrow">↗</div><div class="info"><div class="en">LANDSCAPE</div><h4>云层之上</h4></div></button>
         <button class="mcard reveal" data-nav="city"><img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p012.webp" alt=""><div class="shade"></div><div class="arrow">↗</div><div class="info"><div class="en">CITY</div><h4>摩天轮紫调</h4></div></button>
-        <button class="mcard reveal" data-nav="life"><img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p013.webp" alt=""><div class="shade"></div><div class="arrow">↗</div><div class="info"><div class="en">DAILY LIFE</div><h4>红灯笼下的年味</h4></div></button>
+        <button class="mcard reveal" data-nav="stage"><img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p013.webp" alt=""><div class="shade"></div><div class="arrow">↗</div><div class="info"><div class="en">STAGE</div><h4>聚光灯下</h4></div></button>
         <button class="mcard reveal" data-nav="city"><img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p014.webp" alt=""><div class="shade"></div><div class="arrow">↗</div><div class="info"><div class="en">CITY NIGHT</div><h4>霓虹街角</h4></div></button>
       </div>
     </section>
@@ -671,11 +672,9 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="txt reveal">
           <h2>以观察为序，<br>用光影<em>记录现场</em></h2>
           <div class="bio">
-            <p>相机更像一本速写本，随手记下眼睛遇到的东西。街头与天空，是镜头最常停留的两处：人群里一束恰好落下的光，跑道尽头被晚霞染红的航线。它们看着无关，却都在考验同一件事——在流动的现实里，等一个值得停下的瞬间。</p>
-            <p>一个场景要成立，往往先靠预判，再靠等待。光落到合适的位置，人走进画面的结构里，喧闹中出现一个可以定格的停顿——这样的时刻并不常有，所以值得守。快门按下之前，构图其实已经在心里完成：对称、框架、重复线条，都是为了让那一秒站得住。</p>
-            <p><em>人文扫街</em>拍的是街巷里的日常。一个表情被环境悄悄解释，一束光正好落在人群的缝隙间，普通的场景因为一个停顿而变得值得看。走在人群中，镜头更愿意停在那些真实发生的瞬间，不摆布，也不轻易错过。</p>
-            <p><em>航空摄影</em>着迷的则是机械与天空的几何。停放中的飞机、晚霞里被拉长的航线、机翼切开的云层，都有各自的结构与秩序。平凡场景里藏着的形式感，以及那束刚好亮起来的光，是这类题材最让人着迷的地方。</p>
-            <p><em>活动纪实、婚礼与会议</em>的现场，也常有镜头驻留。这类场合没有重来的机会，流程向前推进，情绪在人群中流转，能做的只是提前读懂节奏，在对的位置按下快门，留下事件本身的温度。两年，九个题材，两百余张照片——看得越多，越觉得这是一场没有终点的练习，把日常里一闪而过的经验，慢慢沉淀成经得起凝视的画面。</p>
+            <p>相机更像一本速写本，随手记下眼睛遇到的东西。街头与天空，是镜头最常停留的两处；在流动的现实里等一个值得停下的瞬间，比技巧本身更重要。</p>
+            <p><em>人文扫街</em>拍街巷里的日常，<em>航空摄影</em>着迷于机械与天空的几何，<em>活动纪实、婚礼与会议</em>则没有重来的机会。题材各异，却是同一种注视——提前读懂节奏，在对的位置按下快门，留下事件本身的温度。</p>
+            <p class="bio-sum">两年，九个题材，两百余张照片。看得越多，越觉得这是一场没有终点的练习：把日常里一闪而过的经验，慢慢沉淀成经得起凝视的画面。这便是摄影于我的意义。</p>
           </div>
           <div class="sig">Chen Ziheng</div>
         </div>
@@ -712,14 +711,14 @@ document.addEventListener('DOMContentLoaded',function(){
         <img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p003.webp" alt="人文扫街">
         <div class="shade"></div>
         <div class="info"><div class="en">STREET · 2025 — 2026</div><h3>人文扫街</h3>
-          <div class="sub">街头、市井与擦肩而过的人</div><div class="count">27 张作品</div></div>
+          <div class="sub">街头、市井与擦肩而过的人</div><div class="count">26 张作品</div></div>
         <div class="s-arrow">↗</div>
       </button>
       <button class="card reveal" data-nav="stage">
         <img class="im g-develop" loading="lazy" decoding="async" src="https://czhphotography.oss-cn-beijing.aliyuncs.com/photos/thumb/p004.webp" alt="舞台">
         <div class="shade"></div>
         <div class="info"><div class="en">STAGE · 2025 — 2026</div><h3>舞台</h3>
-          <div class="sub">舞台、演出与聚光下的人</div><div class="count">21 张作品</div></div>
+          <div class="sub">舞台、演出与聚光下的人</div><div class="count">22 张作品</div></div>
         <div class="s-arrow">↗</div>
       </button>
       <button class="card reveal" data-nav="animal">
@@ -790,11 +789,9 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="txt reveal">
           <h2>以观察为序，<br>用光影<em>记录现场</em></h2>
           <div class="bio">
-            <p>相机更像一本速写本，随手记下眼睛遇到的东西。街头与天空，是镜头最常停留的两处：人群里一束恰好落下的光，跑道尽头被晚霞染红的航线。它们看着无关，却都在考验同一件事——在流动的现实里，等一个值得停下的瞬间。</p>
-            <p>一个场景要成立，往往先靠预判，再靠等待。光落到合适的位置，人走进画面的结构里，喧闹中出现一个可以定格的停顿——这样的时刻并不常有，所以值得守。快门按下之前，构图其实已经在心里完成：对称、框架、重复线条，都是为了让那一秒站得住。</p>
-            <p><em>人文扫街</em>拍的是街巷里的日常。一个表情被环境悄悄解释，一束光正好落在人群的缝隙间，普通的场景因为一个停顿而变得值得看。走在人群中，镜头更愿意停在那些真实发生的瞬间，不摆布，也不轻易错过。</p>
-            <p><em>航空摄影</em>着迷的则是机械与天空的几何。停放中的飞机、晚霞里被拉长的航线、机翼切开的云层，都有各自的结构与秩序。平凡场景里藏着的形式感，以及那束刚好亮起来的光，是这类题材最让人着迷的地方。</p>
-            <p><em>活动纪实、婚礼与会议</em>的现场，也常有镜头驻留。这类场合没有重来的机会，流程向前推进，情绪在人群中流转，能做的只是提前读懂节奏，在对的位置按下快门，留下事件本身的温度。两年，九个题材，两百余张照片——看得越多，越觉得这是一场没有终点的练习，把日常里一闪而过的经验，慢慢沉淀成经得起凝视的画面。</p>
+            <p>相机更像一本速写本，随手记下眼睛遇到的东西。街头与天空，是镜头最常停留的两处；在流动的现实里等一个值得停下的瞬间，比技巧本身更重要。</p>
+            <p><em>人文扫街</em>拍街巷里的日常，<em>航空摄影</em>着迷于机械与天空的几何，<em>活动纪实、婚礼与会议</em>则没有重来的机会。题材各异，却是同一种注视——提前读懂节奏，在对的位置按下快门，留下事件本身的温度。</p>
+            <p class="bio-sum">两年，九个题材，两百余张照片。看得越多，越觉得这是一场没有终点的练习：把日常里一闪而过的经验，慢慢沉淀成经得起凝视的画面。这便是摄影于我的意义。</p>
           </div>
           <div class="sig">Chen Ziheng</div>
         </div>
@@ -855,10 +852,10 @@ const SERIES={
     imgs:[292,'Z129','Z167',"Z208","Z209","Z211","Z212",'Z143','Z171','Z170','Z164','Z076','Z128','Z105','Z046','Z065','Z119','Z015','Z057','Z114','Z125','Z054','Z035','Z052','Z138','Z162','Z168','Z132','Z166','Z053',258,'Z018','Z080','Z097','Z011','Z025','Z031','Z059','Z069','Z085','Z091','Z099','Z100','Z101','Z135','Z136','Z142','Z145','Z161','Z165','Z169','Z092','Z112']},
   life:{kicker:'CATEGORY 03',title:'人文扫街',en:'STREET',
     desc:'街头、市井与擦肩而过的人。不等摆拍，不等事件，只在人群里找那个刚好成立的瞬间。',
-    imgs:[305,'Z038','Z179','Z074',55,'Z131','Z098','Z095','Z102','Z177','Z176','Z174','Z122','Z173','Z175','Z178','Z115','Z005','Z043','Z140','Z184','Z072','Z002','Z088','Z094','Z096','Z141']},
+    imgs:[305,'Z038','Z179','Z074','Z131','Z098','Z095','Z102','Z177','Z176','Z174','Z122','Z173','Z175','Z178','Z115','Z005','Z043','Z140','Z184','Z072','Z002','Z088','Z094','Z096','Z141']},
   stage:{kicker:'CATEGORY 04',title:'舞台',en:'STAGE',
     desc:'舞台、演出与聚光灯下的人。妆容、灯光和姿态交织，把某个瞬间定格成戏剧。',
-    imgs:['Z041','Z197','Z190','Z189','Z081','Z192','Z198','Z191','Z194','Z195','Z008','Z036',60,'Z196','Z193','Z047','Z082','Z188','Z199','Z200','Z071']},
+    imgs:[55,'Z041','Z197','Z190','Z189','Z081','Z192','Z198','Z191','Z194','Z195','Z008','Z036',60,'Z196','Z193','Z047','Z082','Z188','Z199','Z200','Z071']},
   animal:{kicker:'CATEGORY 05',title:'动物',en:'ANIMALS',
     desc:'猫犬牛羊、飞鸟游禽与草间的蝴蝶。把镜头交给动物，画面便多了一份不设防的生动。',
     imgs:['Z017','Z029','Z049','Z120','Z116','Z118','Z016','Z039','Z014','Z123','Z056','Z061','Z181','Z182','Z127','Z062','Z073','Z180','Z037']},
