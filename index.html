@@ -989,6 +989,7 @@ function playTransition(onCovered){
     },TRANS_DUR);
   });
 }
+let galleryIds=[];   // 当前画廊作品的 id 顺序（统一为字符串），供灯箱定位与编号使用
 /* 按点赞数从高到低排序（稳定排序：没赞的照片保持原有相对顺序） */
 function sortedByLikes(imgs){
   return imgs.map((id,i)=>({id,i}))
@@ -1030,6 +1031,7 @@ function applyLikeOrder(){
   const order=sortedByLikes(base);
   if(order.every((id,j)=>figs[j]===figMap[id]))return;  // 顺序没变就不动
   masonryLayout(g, order, figMap);
+  galleryIds=order.map(String);   // 同步顺序，保证灯箱编号与画廊标签一致
 }
 /* 窗口宽度跨断点时重排列数 */
 let lastCols=galleryCols();
@@ -1044,6 +1046,7 @@ function fillDetail(key){
   document.getElementById('dEn').textContent=d.en;
   document.getElementById('dDesc').textContent=d.desc;
   const ids=sortedByLikes(d.imgs);
+  galleryIds=ids.map(String);   // 记录画廊当前顺序，灯箱据此定位/编号，保证与画面标签一致
   const figMap={};
   ids.forEach((id,i)=>{
     const n=likeCount(id), liked=isLiked(id);
@@ -1272,7 +1275,8 @@ observeReveals();
 
   // 缩略图 webp → 原图 jpg
   const original=id=>String(src(id)).replace('/photos/thumb/','/photos/original/').replace(/\.webp$/i,'.jpg');
-  const currentIds=()=>sortedByLikes((SERIES[pendingSeries]||{}).imgs||[]);
+  // 直接用画廊当前展示顺序（已在 fillDetail/applyLikeOrder 中同步），保证编号与画面一致
+  const currentIds=()=>galleryIds.slice();
 
   function render(){
     if(!order.length)return;
@@ -1288,7 +1292,8 @@ observeReveals();
   function open(id){
     order=currentIds();
     if(!order.length)return;
-    pos=Math.max(0,order.indexOf(String(id)));
+    const idx=order.findIndex(x=>String(x)===String(id));   // 统一按字符串比较，兼容数字/字符串混合 ID
+    pos=idx<0?0:idx;
     render();
     lb.classList.add('open');
     lb.setAttribute('aria-hidden','false');
@@ -1298,7 +1303,7 @@ observeReveals();
     lb.classList.remove('open');
     lb.setAttribute('aria-hidden','true');
     document.body.style.overflow='';
-    img.onerror=null;img.onload=null;img.src='';
+    img.onerror=null;img.onload=null;img.removeAttribute('src');
   }
   function step(d){
     if(!order.length)return;
